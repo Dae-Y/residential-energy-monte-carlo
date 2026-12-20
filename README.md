@@ -1,18 +1,26 @@
 # Monte Carlo Analysis of Residential Solar Power
 
-When more homes install rooftop solar, how much less electricity does the community draw from the grid? What happens to its peak import?
+<img align="right" width="34%" src="figures/rooftop-sunset.jpg" alt="AI-generated illustration of rooftop solar panels at sunset">
 
-In a simulation of 100 homes, increasing adoption from 20% to 80% cut median daily grid imports by **29.9% in summer**. Median peak imports fell by just **2.04%**.
+In a simulated neighbourhood of 100 homes, increasing rooftop solar adoption from 20% to 80% cut median daily grid imports by **29.9% in summer**. Median peak imports fell by just **2.04%**.
 
-![Across four adoption levels, median daily imports fall from 1,700 to 1,192 kWh in summer and 2,294 to 1,972 kWh in winter. Peak imports stay near 120 and 172 kW respectively.](figures/grid-imports.png)
+In winter, daily imports fell by **14.0%** and peak imports by **0.02%**. The neighbourhood often drew the most power from the grid when the panels were producing very little.
 
-Winter showed the same pattern. Daily imports fell by 14.0% and peak imports by 0.02%. Solar displaced grid electricity during daylight hours, but the busiest half-hour often came when panels were producing very little.
+[Results notebook](notebooks/02_study_results.ipynb) · [Methods](docs/methods.md) · [Data sources](docs/references.md)
 
-The [results notebook](notebooks/02_study_results.ipynb) follows the extra generation as more homes add panels. It uses [eight aggregate rows](data/study_summary.csv) from 5,000 simulated days per season. The model pairs NSW household demand and generation, then scales generation to illustrate Western Australian solar conditions.
+![Median daily grid imports fall as solar adoption rises from 20% to 80%. Peak imports stay close to 120 kW in summer and 172 kW in winter.](figures/grid-imports.png)
 
-## Run a small example
+## How the simulation works
 
-From the repository root, use Python 3.12 and a virtual environment.
+I modelled a synthetic Western Australian community using half-hourly electricity demand and solar generation from 45 homes in New South Wales. I scaled solar output using seasonal estimates for Kalgoorlie–Boulder from AURIN.
+
+I used NumPy to simulate **5,000 days per season**. For each day, I compared 20%, 40%, 60% and 80% adoption. At each step, 20 more homes installed panels while the existing installations, household demand and solar conditions stayed the same.
+
+When adoption rose from 60% to 80%, the median share of [extra solar generation](figures/incremental-use.png) used locally was **26.55% in summer** and **99.94% in winter**. The community exported the rest to the grid.
+
+## Run the demo
+
+The demo and [paired example](notebooks/01_paired_example.ipynb) use synthetic profiles. Run these commands from the repository root with Python 3.12.
 
 ```bash
 python3.12 -m venv .venv
@@ -22,7 +30,7 @@ python -m solar_study demo
 python -m unittest discover -s tests -v
 ```
 
-The demo uses invented profiles. The [paired example](notebooks/01_paired_example.ipynb) works through one day. Both notebooks and the [figure code](src/solar_study/figures.py) run without household records.
+The results notebook and [figure code](src/solar_study/figures.py) use the [summary data](data/study_summary.csv) included here. You can run both notebooks and regenerate the figures without the household records.
 
 ```bash
 jupyter nbconvert --to notebook --execute notebooks/*.ipynb --output-dir outputs
@@ -31,10 +39,8 @@ python -m solar_study.figures
 
 ## Reproduce the full study
 
-The simulation requires the supplied 45-household file and an AURIN extract. The public Ausgrid download alone cannot reproduce the prepared sample. Set `MDF`, `AURIN` and `OUT` to the [local paths](data/README.md).
+The full simulation requires the prepared 45-household dataset and an AURIN extract. The public Ausgrid files alone cannot reproduce the sample. See the [input guide](data/README.md) to set `MDF`, `AURIN` and `OUT`.
 
 ```bash
 python -m solar_study study --mdf "$MDF" --aurin "$AURIN" --out "$OUT"
 ```
-
-See the [methods and numerical results](docs/methods.md) and [data sources](docs/references.md).

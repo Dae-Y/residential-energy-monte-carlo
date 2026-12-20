@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "solar-study"
+version = "0.1.0"
+description = "Paired Monte Carlo comparisons of residential rooftop solar adoption"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.3.5",
+    "pandas==2.2.3",
+    "matplotlib==3.10.8",
+]
+
+[project.optional-dependencies]
+notebooks = ["ipykernel>=6", "nbconvert>=7"]
